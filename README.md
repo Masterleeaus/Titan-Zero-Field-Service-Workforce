@@ -1,21 +1,12 @@
-<div align="center">
+# Titan-Zero-Field-Service-Workforce — Titan Zero integration reference
 
-# Titan Field
+**Current repository role | 18 December 2026:** retained source, design and verification evidence for the one native [Titan Zero platform](https://github.com/Masterleeaus/Titan-Zero) at https://titanzero.pro. Field work, dispatch, cleaning industry profiles, job evidence and workforce modules. Preserve its existing governed runtime/test evidence as donor material; no separate marketed Titan Field app under the final product. No separate product launch, signup, subscription, customer record writer or model runtime. Existing source is not proof of live integration; preserve it until native acceptance, data reconciliation, licence review and rollback are verified.
 
-**Scheduling, dispatch, field execution and operational standards for the Titan suite.**
+## Current product contract
+[Titan Zero roadmap #615](https://github.com/Masterleeaus/Titan-Zero/issues/615) and [integration owner #706](https://github.com/Masterleeaus/Titan-Zero/issues/706) govern delivery. One Business/Field/Customer adaptive experience, persistent chat plus structured screens, website popup/embedded/optional PWA, canonical enquiry → quote → booking/job → completion → invoice/payment and retention. Phone/email/SMS/WhatsApp and supported channels use customer-owned accounts/direct billing. Independent Free Scheduling & Enquiries Manager remains local and zero-hosted-cost; paid Assistant is reactive, Team governed proactive. Zero constructs, Infinity challenges and proposes an alternative, Unity synthesises both proposals, Variation offers economically viable choices. No Central/Logto or duplicated authority. Preserve original tests, source provenance, secure tool/tenant boundaries, and verified evidence; do not revive a historical product direction.
 
-**Current product name:** Titan Field · **Repository slug:** `Titan-Zero-Field-Service-Workforce` (retained for compatibility)
-
-</div>
-
-> Branding note: legacy `Titan Zero Field Service Workforce` image/file names remain in the repository so code paths and historical links are not broken. Customer-facing naming should use **Titan Field**.
-
-## Overview
-
-Titan Field is a TypeScript operating platform for companies that coordinate office teams, field workers, customers, and connected systems. It combines scheduling, dispatch, work execution, customer care, authority controls, and evidence into one company-scoped workflow.
-
-The platform is designed for operations teams that need intelligent assistance to move work forward while keeping every consequential action attributable, reviewable, and reversible.
-
+## Source engineering and verification reference
+The following describes this repository's own source and dated test observations, not active Titan Zero product scope or verified production availability. Local test/inspection instructions are for donor evaluation only; native integration belongs to the owning Titan Zero issue.
 
 ## Measured evidence
 
