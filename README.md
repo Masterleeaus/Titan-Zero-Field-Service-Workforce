@@ -1,3 +1,5 @@
+> **Current portfolio role — source donor, not a separate customer product.** Workforce source donor: integrate verified scheduling, dispatch, authority and field evidence modules into Titan Zero Operations and Field PWA. The sole production business application is [Titan Zero](https://github.com/Masterleeaus/Titan-Zero), governed by its [final architecture](https://github.com/Masterleeaus/Titan-Zero/blob/main/docs/FINAL_PRODUCT_ARCHITECTURE.md). Preserve original source, tests, licensing and provenance. The engineering description below documents this donor, not an independent launch or deployment mandate.
+
 <div align="center">
 
 # Titan Field
