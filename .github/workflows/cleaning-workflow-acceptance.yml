@@ -42,4 +42,5 @@ jobs:
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/chromium
           SKIP_INTEGRATION: "1"
+          E2E_SPEC: tests/e2e/cleaning-workflow-recovery.spec.ts
         run: pnpm gate --e2e-only
