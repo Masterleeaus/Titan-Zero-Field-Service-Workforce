@@ -98,7 +98,22 @@ async function createCleaningBooking(page: Page, label: string, start: Date) {
   await expectStatus(estimate, 201);
   expect(estimate.data.id).toBeTruthy();
 
-  return result.data.data;
+  // Replace the cancelled quick-book placeholder with the governed execution
+  // visit used for assignment, evidence enforcement, and invoice correlation.
+  const executionVisit = await api<{ data: { id: string } }>(
+    page,
+    "POST",
+    `/api/v1/jobs/${result.data.data.job_id}/visits`,
+    {
+      scheduled_start: new Date(start.getTime() + 2 * 60 * 60_000).toISOString(),
+      scheduled_end: new Date(start.getTime() + 3.5 * 60 * 60_000).toISOString(),
+      visit_type: "standard",
+      work_order_id: result.data.data.work_order_id,
+    },
+  );
+  await expectStatus(executionVisit, 201);
+
+  return { ...result.data.data, visit_id: executionVisit.data.data.id };
 }
 
 async function completeWithEvidence(page: Page, visitId: string, expectedInvoice: boolean) {
