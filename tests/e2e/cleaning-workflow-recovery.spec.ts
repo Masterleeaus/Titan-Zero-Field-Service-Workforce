@@ -52,8 +52,15 @@ async function createCleaningBooking(page: Page, label: string, start: Date) {
     },
   );
   await expectStatus(result, 201);
-  // Quick-book creates an exempt standard work-day visit. Create the governed
-  // native service visit used by the acceptance so missing evidence is tested
+  // Quick-book creates an exempt standard work-day visit. Cancel that
+  // placeholder so the governed service visit owns the job closeout and invoice.
+  const placeholderCancel = await api(page, "POST", `/api/v1/visits/${result.data.data.visit_id}/transition`, {
+    status: "cancelled",
+    tech_notes: "Replaced by the configured Cleaning service visit for acceptance.",
+  });
+  await expectStatus(placeholderCancel, 200);
+
+  // Create the governed native service visit used by the acceptance so missing evidence is tested
   // on the same non-exempt closeout contract used by operational workflows.
   const serviceVisit = await api<{ data: { id: string } }>(
     page,
