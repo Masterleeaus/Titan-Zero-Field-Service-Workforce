@@ -204,7 +204,7 @@ if [[ "${SKIP_E2E:-}" != "1" ]]; then
   E2E_SKIP_EMAIL_DELIVERY=1 \
   PORT="$TEST_WEB_PORT" \
   TEST_BASE_URL="$TEST_BASE_URL" \
-    pnpm test:e2e
+    pnpm test:e2e ${E2E_SPEC:-}
 fi
 
 echo ""
