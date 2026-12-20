@@ -52,6 +52,14 @@ async function createCleaningBooking(page: Page, label: string, start: Date) {
     },
   );
   await expectStatus(result, 201);
+  // Quick-book creates a second standard work-day placeholder. Cancel only
+  // that placeholder; keep the booked execution visit for closeout/invoice.
+  const placeholderCancel = await api(page, "POST", `/api/v1/visits/${result.data.data.visit_id}/transition`, {
+    status: "cancelled",
+    tech_notes: "Placeholder cancelled; the booked execution visit owns closeout.",
+  });
+  await expectStatus(placeholderCancel, 200);
+
   // Attach a draft estimate to the real standard visit using the company's own
   // Cleaning price-book row. This removes the quick-book evidence exemption and
   // keeps closeout/invoice correlation on the execution visit that was booked.
