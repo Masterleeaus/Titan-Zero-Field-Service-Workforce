@@ -200,4 +200,3 @@ Update the HTTP integration table in this document.
 
 ### E2E test
 Place in `tests/e2e/*.spec.ts`. Uses Playwright. Update the E2E table.
-
