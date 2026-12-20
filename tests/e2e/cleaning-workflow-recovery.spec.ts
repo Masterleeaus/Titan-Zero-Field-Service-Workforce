@@ -221,4 +221,4 @@ test.describe("#1444 authenticated Cleaning workflow and recovery", () => {
     const next = await api(page, "GET", `/api/v1/visits/${returned.data.data.next_visit_id}`);
     await expectStatus(next, 200);
   });
-});\n
+});
