@@ -22,7 +22,11 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 FAST=false
-for arg in "$@"; do [[ "$arg" == "--fast" ]] && FAST=true; done
+E2E_ONLY=false
+for arg in "$@"; do
+  [[ "$arg" == "--fast" ]] && FAST=true
+  [[ "$arg" == "--e2e-only" ]] && E2E_ONLY=true
+done
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 log() { echo "==> $*"; }
@@ -77,7 +81,8 @@ wait_http() {
   fail "timed out waiting for $label ($url)"
 }
 
-# ── Phase 1: Static checks (always run) ──────────────────────────────────────
+# ── Phase 1: Static checks (always run unless explicitly e2e-only) ─────────────
+if [[ "$E2E_ONLY" == "false" ]]; then
 log "lint"
 pnpm lint
 
@@ -99,6 +104,8 @@ fi
 
 log "unit tests"
 pnpm test:unit
+
+fi
 
 if [[ "$FAST" == "true" ]]; then
   echo ""
