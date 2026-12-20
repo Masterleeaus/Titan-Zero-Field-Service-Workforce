@@ -52,28 +52,45 @@ async function createCleaningBooking(page: Page, label: string, start: Date) {
     },
   );
   await expectStatus(result, 201);
-  // Quick-book creates an exempt standard work-day visit. Cancel that
-  // placeholder so the governed service visit owns the job closeout and invoice.
-  const placeholderCancel = await api(page, "POST", `/api/v1/visits/${result.data.data.visit_id}/transition`, {
-    status: "cancelled",
-    tech_notes: "Replaced by the configured Cleaning service visit for acceptance.",
-  });
-  await expectStatus(placeholderCancel, 200);
+  // Attach a draft estimate to the real standard visit using the company's own
+  // Cleaning price-book row. This removes the quick-book evidence exemption and
+  // keeps closeout/invoice correlation on the execution visit that was booked.
+  const services = await api<{
+    data: Array<{
+      id: string;
+      name?: string;
+      title?: string;
+      default_price_cents?: number | null;
+      price_min_cents?: number | null;
+    }>;
+  }>(page, "GET", "/api/v1/price-book?search=cleaning");
+  await expectStatus(services, 200);
+  const service = services.data.data[0];
+  expect(service?.id, "company-configured Cleaning price-book row is unavailable").toBeTruthy();
+  const configuredPrice = service?.default_price_cents ?? service?.price_min_cents;
+  expect(typeof configuredPrice).toBe("number");
+  expect(configuredPrice).toBeGreaterThan(0);
 
-  // Create the governed native service visit used by the acceptance so missing evidence is tested
-  // on the same non-exempt closeout contract used by operational workflows.
-  const serviceVisit = await api<{ data: { id: string } }>(
-    page,
-    "POST",
-    `/api/v1/jobs/${result.data.data.job_id}/visits`,
-    {
-      scheduled_start: new Date(start.getTime() + 2 * 60 * 60_000).toISOString(),
-      scheduled_end: new Date(start.getTime() + 3.5 * 60 * 60_000).toISOString(),
-      visit_type: "site_visit",
-    },
-  );
-  await expectStatus(serviceVisit, 201);
-  return { ...result.data.data, visit_id: serviceVisit.data.data.id };
+  const estimate = await api<{ id: string }>(page, "POST", "/api/v1/estimates", {
+    client_id: result.data.data.client_id,
+    job_id: result.data.data.job_id,
+    property_id: result.data.data.property_id,
+    notes: "Cleaning acceptance estimate sourced from the company price book.",
+    pricing_mode: "flat_rate",
+    line_items: [{
+      description: service?.name ?? service?.title ?? "Configured Cleaning service",
+      quantity: 1,
+      unit_price_cents: configuredPrice,
+      line_item_type: "labor",
+      visible_to_customer: true,
+      sort_order: 0,
+      price_book_id: service?.id,
+    }],
+  });
+  await expectStatus(estimate, 201);
+  expect(estimate.data.id).toBeTruthy();
+
+  return result.data.data;
 }
 
 async function completeWithEvidence(page: Page, visitId: string, expectedInvoice: boolean) {
@@ -204,4 +221,4 @@ test.describe("#1444 authenticated Cleaning workflow and recovery", () => {
     const next = await api(page, "GET", `/api/v1/visits/${returned.data.data.next_visit_id}`);
     await expectStatus(next, 200);
   });
-});
+});\n
