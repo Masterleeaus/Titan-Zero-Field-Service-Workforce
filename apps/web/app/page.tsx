@@ -7,7 +7,7 @@ const capabilities = [
   ["Cleaning setup", "Choose supported cleaning services, set your own prices and configure where and when your team works."],
   ["Scope and visits", "Keep property details, agreed service scope, scheduled visits and native job records together."],
   ["Checklists and evidence", "Give cleaners a clear visit checklist and keep completion notes and evidence with the job."],
-  ["Owner-controlled actions", "Review quotes, schedules and consequential changes through the business's existing authority path."],
+  ["Owner-controlled actions", "Review quotes, schedules and consequential changes through the business’s existing authority path."],
 ];
 
 const graphicStyle = { width: "100%", height: "auto", display: "block", borderRadius: "14px" } as const;
@@ -29,7 +29,7 @@ export default function HomePage() {
         <div className={styles.heroCopy}>
           <p className={styles.kicker}>CLEANING WORK, CLEARLY COORDINATED</p>
           <h1>Run your cleaning work with less admin and clearer records.</h1>
-          <p className={styles.lede}>Set up the cleaning services your company offers, configure your own prices and service areas, then coordinate jobs, visits and completion records through Titan's existing native field-service workflows.</p>
+          <p className={styles.lede}>Set up the cleaning services your company offers, configure your own prices and service areas, then coordinate jobs, visits and completion records through Titan’s existing native field-service workflows.</p>
           <div className={styles.actions}><Link href="/workforce">See cleaning workflows</Link><Link href="/assessment">Assess your cleaning operations</Link></div>
           <div className={styles.proof}><span>Company-configured services</span><span>Prices set by your business</span><span>Governed operations</span></div>
         </div>
@@ -81,10 +81,10 @@ export default function HomePage() {
         <h2>Keep each cleaning job connected from scope to completion.</h2>
         <p className={styles.operationsLead}>Use the existing company configuration and native job, visit and checklist records. Owners remain responsible for configured prices and consequential decisions.</p>
         <div className={styles.operationGrid}>
-          <article><b>01</b><h3>Set the service</h3><p>Choose a supported cleaning job type and record the company's configured pricing mode and amount.</p></article>
+          <article><b>01</b><h3>Set the service</h3><p>Choose a supported cleaning job type and record the company’s configured pricing mode and amount.</p></article>
           <article><b>02</b><h3>Prepare the job</h3><p>Keep the property, agreed scope and exclusions with the existing job record.</p></article>
           <article><b>03</b><h3>Coordinate the visit</h3><p>Use native scheduling and visit records to keep the office and cleaning team aligned.</p></article>
-          <article><b>04</b><h3>Record completion</h3><p>Complete the selected checklist and retain the visit's evidence and exceptions.</p></article>
+          <article><b>04</b><h3>Record completion</h3><p>Complete the selected checklist and retain the visit’s evidence and exceptions.</p></article>
         </div>
       </section>
 
