@@ -98,6 +98,11 @@ async function createCleaningBooking(page: Page, label: string, start: Date) {
   await expectStatus(estimate, 201);
   expect(estimate.data.id).toBeTruthy();
 
+  const approved = await api(page, "POST", `/api/v1/estimates/${estimate.data.id}/transition`, {
+    status: "approved",
+  });
+  await expectStatus(approved, 200);
+
   // Replace the cancelled quick-book placeholder with the governed execution
   // visit used for assignment, evidence enforcement, and invoice correlation.
   const executionVisit = await api<{ data: { id: string } }>(
