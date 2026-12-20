@@ -132,6 +132,7 @@ Full browser-driven tests. Not part of `pnpm test`. The required CI job runs the
 | `tests/e2e/automations-smoke.spec.ts` | Automations page: admin run controls, tech read-only | On demand |
 | `tests/e2e/visit-reminder-smoke.spec.ts` | Automation: visit reminder | On demand |
 | `tests/e2e/invoice-followup-smoke.spec.ts` | Automation: invoice followup | On demand |
+| `tests/e2e/cleaning-workflow-recovery.spec.ts` | #1444 authenticated Cleaning acceptance: configured service visibility, company-scoped assignment, missing-evidence denial, checklist/packet replay, reload recovery, closeout-to-invoice correlation, stale-session denial, recurring continuation and duplicate-window rejection | Required in `cleaning-workflow-acceptance` |
 
 **How to run locally:**
 ```bash
@@ -141,6 +142,19 @@ pnpm dev:web
 # In another terminal
 TEST_BASE_URL=http://localhost:3000 pnpm exec playwright test
 ```
+
+The #1444 acceptance spec must run against the real authenticated `apps/web`
+routes and disposable seeded PostgreSQL database. It must not be converted to a
+mock-only test. Run the exact disposable-host contract with:
+
+```bash
+pnpm gate
+```
+
+The gate records the command, database, web port, and test result in CI logs.
+No live production host is assumed by this suite; production acceptance remains
+blocked until the currently commissioned Server Node is identified and a
+separate authorized run records its exact host and evidence.
 
 **CI integration:**
 The `e2e-smoke` job is required and runs after `build` and `test`. It builds the production app, starts `next start`, sets `PLAYWRIGHT_USE_EXTERNAL_SERVER=1`, then runs:

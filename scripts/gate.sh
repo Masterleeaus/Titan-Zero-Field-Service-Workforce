@@ -22,7 +22,11 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 FAST=false
-for arg in "$@"; do [[ "$arg" == "--fast" ]] && FAST=true; done
+E2E_ONLY=false
+for arg in "$@"; do
+  [[ "$arg" == "--fast" ]] && FAST=true
+  [[ "$arg" == "--e2e-only" ]] && E2E_ONLY=true
+done
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 log() { echo "==> $*"; }
@@ -74,10 +78,15 @@ wait_http() {
     curl -sf "$url" &>/dev/null && return 0
     sleep 2
   done
+  if [[ -f /tmp/ai-fsm-gate-server.log ]]; then
+    echo "---- $label startup log ----" >&2
+    tail -n 120 /tmp/ai-fsm-gate-server.log >&2 || true
+  fi
   fail "timed out waiting for $label ($url)"
 }
 
-# ── Phase 1: Static checks (always run) ──────────────────────────────────────
+# ── Phase 1: Static checks (always run unless explicitly e2e-only) ─────────────
+if [[ "$E2E_ONLY" == "false" ]]; then
 log "lint"
 pnpm lint
 
@@ -99,6 +108,8 @@ fi
 
 log "unit tests"
 pnpm test:unit
+
+fi
 
 if [[ "$FAST" == "true" ]]; then
   echo ""
@@ -148,12 +159,14 @@ log "migrations + seed"
 MIGRATION_DATABASE_URL="$TEST_DATABASE_URL" DATABASE_URL="$TEST_DATABASE_URL" bash scripts/db-migrate.sh
 DATABASE_URL="$TEST_DATABASE_URL" bash scripts/db-seed.sh
 
-if [[ "${SKIP_INTEGRATION:-}" != "1" ]]; then
+if [[ "${SKIP_INTEGRATION:-}" != "1" || "$E2E_ONLY" == "true" ]]; then
   MIGRATION_DATABASE_URL="$TEST_DATABASE_URL" RUNTIME_DB_PASSWORD=gate-runtime-only bash scripts/db-provision-runtime.sh
 
   log "starting test server"
   DATABASE_URL="$TEST_DATABASE_URL" \
   AUTH_SECRET="$TEST_AUTH_SECRET" \
+  DATABASE_DIALECT=postgres \
+  TITAN_DEPLOYMENT_PROFILE=test \
   LOCATION_INTERNAL_KEY="$TEST_INTERNAL_KEY" \
   E2E_SKIP_EMAIL_DELIVERY=1 \
   E2E_DISABLE_LOGIN_RATE_LIMIT=1 \
@@ -168,12 +181,14 @@ if [[ "${SKIP_INTEGRATION:-}" != "1" ]]; then
   log "waiting for test server"
   wait_http "$TEST_BASE_URL/api/health" "test server" 60
 
+  if [[ "${SKIP_INTEGRATION:-}" != "1" ]]; then
   log "integration tests"
   TEST_DATABASE_URL="$TEST_DATABASE_URL" \
   TEST_RUNTIME_DATABASE_URL="$TEST_RUNTIME_DATABASE_URL" \
   LOCATION_INTERNAL_KEY="$TEST_INTERNAL_KEY" \
   TEST_BASE_URL="$TEST_BASE_URL" \
     pnpm test:integration
+  fi
 fi
 
 if [[ "${SKIP_E2E:-}" != "1" ]]; then
@@ -182,11 +197,14 @@ if [[ "${SKIP_E2E:-}" != "1" ]]; then
   # database settings in case Playwright needs to start its own server in CI.
   DATABASE_URL="$TEST_DATABASE_URL" \
   AUTH_SECRET="$TEST_AUTH_SECRET" \
+  DATABASE_DIALECT=postgres \
+  TITAN_DEPLOYMENT_PROFILE=test \
+  PLAYWRIGHT_USE_EXTERNAL_SERVER=1 \
   LOCATION_INTERNAL_KEY="$TEST_INTERNAL_KEY" \
   E2E_SKIP_EMAIL_DELIVERY=1 \
   PORT="$TEST_WEB_PORT" \
   TEST_BASE_URL="$TEST_BASE_URL" \
-    pnpm test:e2e
+    pnpm test:e2e ${E2E_SPEC:-}
 fi
 
 echo ""
