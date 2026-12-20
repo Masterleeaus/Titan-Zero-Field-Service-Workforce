@@ -34,11 +34,12 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
-      - name: Install Chromium browser bundle
-        # The hosted Ubuntu 26.04 image is newer than Playwright's supported
-        # OS matrix. Its system dependencies are already present on the runner;
-        # asking Playwright to manage them makes the job fail before tests run.
-        run: pnpm exec playwright install chromium
+      - name: Verify system Chromium
+        run: |
+          command -v chromium
+          chromium --version
       - name: Run disposable authenticated Cleaning acceptance
+        env:
+          PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/chromium
         run: pnpm gate
 
