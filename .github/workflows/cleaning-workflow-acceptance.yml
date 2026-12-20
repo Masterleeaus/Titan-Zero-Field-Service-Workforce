@@ -41,4 +41,4 @@ jobs:
       - name: Run disposable authenticated Cleaning acceptance
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/chromium
-        run: pnpm gate
+        run: pnpm gate --e2e-only
