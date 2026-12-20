@@ -184,4 +184,3 @@ test.describe("#1444 authenticated Cleaning workflow and recovery", () => {
     await expectStatus(next, 200);
   });
 });
-
