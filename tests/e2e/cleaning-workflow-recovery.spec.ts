@@ -225,8 +225,8 @@ test.describe("#1444 authenticated Cleaning workflow and recovery", () => {
     const recurring = await createCleaningBooking(page, "Commercial recurring", start);
 
     const duplicate = await api(page, "POST", `/api/v1/jobs/${recurring.job_id}/visits`, {
-      scheduled_start: start.toISOString(),
-      scheduled_end: new Date(start.getTime() + 90 * 60_000).toISOString(),
+      scheduled_start: new Date(start.getTime() + 2 * 60 * 60_000).toISOString(),
+      scheduled_end: new Date(start.getTime() + 3.5 * 60 * 60_000).toISOString(),
       visit_type: "standard",
       work_order_id: recurring.work_order_id,
     });
