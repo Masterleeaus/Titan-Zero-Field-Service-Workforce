@@ -78,6 +78,10 @@ wait_http() {
     curl -sf "$url" &>/dev/null && return 0
     sleep 2
   done
+  if [[ -f /tmp/ai-fsm-gate-server.log ]]; then
+    echo "---- $label startup log ----" >&2
+    tail -n 120 /tmp/ai-fsm-gate-server.log >&2 || true
+  fi
   fail "timed out waiting for $label ($url)"
 }
 
