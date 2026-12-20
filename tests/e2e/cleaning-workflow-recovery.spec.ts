@@ -52,7 +52,21 @@ async function createCleaningBooking(page: Page, label: string, start: Date) {
     },
   );
   await expectStatus(result, 201);
-  return result.data.data;
+  // Quick-book creates an exempt standard work-day visit. Create the governed
+  // native service visit used by the acceptance so missing evidence is tested
+  // on the same non-exempt closeout contract used by operational workflows.
+  const serviceVisit = await api<{ data: { id: string } }>(
+    page,
+    "POST",
+    `/api/v1/jobs/${result.data.data.job_id}/visits`,
+    {
+      scheduled_start: new Date(start.getTime() + 2 * 60 * 60_000).toISOString(),
+      scheduled_end: new Date(start.getTime() + 3.5 * 60 * 60_000).toISOString(),
+      visit_type: "site_visit",
+    },
+  );
+  await expectStatus(serviceVisit, 201);
+  return { ...result.data.data, visit_id: serviceVisit.data.data.id };
 }
 
 async function completeWithEvidence(page: Page, visitId: string, expectedInvoice: boolean) {
