@@ -61,7 +61,7 @@ async function createCleaningBooking(page: Page, label: string, start: Date) {
   await expectStatus(placeholderCancel, 200);
 
   // Attach a draft estimate to the real standard visit using the company's own
-  // Cleaning price-book row. This removes the quick-book evidence exemption and
+  // Cleaning price-book row (approved before closeout). This removes the quick-book evidence exemption and
   // keeps closeout/invoice correlation on the execution visit that was booked.
   const services = await api<{
     data: Array<{
