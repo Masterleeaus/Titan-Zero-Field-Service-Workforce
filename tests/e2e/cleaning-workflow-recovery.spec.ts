@@ -98,6 +98,11 @@ async function createCleaningBooking(page: Page, label: string, start: Date) {
   await expectStatus(estimate, 201);
   expect(estimate.data.id).toBeTruthy();
 
+  const sent = await api(page, "POST", `/api/v1/estimates/${estimate.data.id}/send`, {
+    markOnly: true,
+  });
+  await expectStatus(sent, 200);
+
   const approved = await api(page, "POST", `/api/v1/estimates/${estimate.data.id}/transition`, {
     status: "approved",
   });
