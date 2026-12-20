@@ -246,6 +246,7 @@ test.describe("#1444 authenticated Cleaning workflow and recovery", () => {
     const returned = await api<{ data: { next_visit_id: string | null; invoice_id: string | null } }>(page, "POST", `/api/v1/visits/${recurring.visit_id}/closeout`, {
       kind: "return",
       today_notes: "Recurring commercial visit complete; continue the configured cadence.",
+      first_up: "Verify the configured Cleaning supplies before the next visit.",
       next_when: "tomorrow",
     });
     await expectStatus(returned, 200);
