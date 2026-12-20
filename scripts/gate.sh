@@ -159,7 +159,7 @@ log "migrations + seed"
 MIGRATION_DATABASE_URL="$TEST_DATABASE_URL" DATABASE_URL="$TEST_DATABASE_URL" bash scripts/db-migrate.sh
 DATABASE_URL="$TEST_DATABASE_URL" bash scripts/db-seed.sh
 
-if [[ "${SKIP_INTEGRATION:-}" != "1" ]]; then
+if [[ "${SKIP_INTEGRATION:-}" != "1" || "$E2E_ONLY" == "true" ]]; then
   MIGRATION_DATABASE_URL="$TEST_DATABASE_URL" RUNTIME_DB_PASSWORD=gate-runtime-only bash scripts/db-provision-runtime.sh
 
   log "starting test server"
@@ -181,12 +181,14 @@ if [[ "${SKIP_INTEGRATION:-}" != "1" ]]; then
   log "waiting for test server"
   wait_http "$TEST_BASE_URL/api/health" "test server" 60
 
+  if [[ "${SKIP_INTEGRATION:-}" != "1" ]]; then
   log "integration tests"
   TEST_DATABASE_URL="$TEST_DATABASE_URL" \
   TEST_RUNTIME_DATABASE_URL="$TEST_RUNTIME_DATABASE_URL" \
   LOCATION_INTERNAL_KEY="$TEST_INTERNAL_KEY" \
   TEST_BASE_URL="$TEST_BASE_URL" \
     pnpm test:integration
+  fi
 fi
 
 if [[ "${SKIP_E2E:-}" != "1" ]]; then
