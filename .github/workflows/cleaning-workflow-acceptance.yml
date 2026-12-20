@@ -42,4 +42,3 @@ jobs:
         env:
           PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: /usr/bin/chromium
         run: pnpm gate
-
