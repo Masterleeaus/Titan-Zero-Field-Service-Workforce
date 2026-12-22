@@ -16,7 +16,7 @@
     "@titan-zero/email-templates": "workspace:*",
     "@titan-zero/log": "workspace:*",
     "better-sqlite3": "^11.7.0",
-    "mysql2": "^3.11.5",
+    "mysql2": "^3.25.0",
     "pg": "^8.13.1",
     "nodemailer": "~10.0.9"
   },
